@@ -1,4 +1,4 @@
-﻿import { Link, router } from "expo-router";
+import { Link, router } from "expo-router";
 import { useState } from "react";
 import {
   ActivityIndicator,
@@ -11,7 +11,8 @@ import {
   TextInput,
   View,
 } from "react-native";
-import { login, type ApiError } from "@/lib/api";
+import type { ApiError } from "@/lib/api";
+import { useAuth } from "@/lib/auth";
 
 type FormState = {
   email: string;
@@ -26,6 +27,7 @@ const initialForm: FormState = {
 };
 
 export default function LoginScreen() {
+  const { login } = useAuth();
   const [form, setForm] = useState<FormState>(initialForm);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [serverMessage, setServerMessage] = useState<string | null>(null);
@@ -56,14 +58,14 @@ export default function LoginScreen() {
 
     setIsSubmitting(true);
     try {
-      const result = await login({
+      const user = await login({
         email: form.email.trim(),
         password: form.password,
       });
 
-      setServerMessage(result.message);
+      setServerMessage(`Signed in as ${user.email}.`);
       setForm(initialForm);
-      router.replace("/");
+      router.replace("/dashboard");
     } catch (error) {
       const apiError = error as ApiError;
       const fieldErrors: FieldErrors = {};

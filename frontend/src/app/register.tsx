@@ -1,4 +1,4 @@
-﻿import { Link, router } from "expo-router";
+import { Link, router } from "expo-router";
 import { useState } from "react";
 import {
   ActivityIndicator,
@@ -11,7 +11,8 @@ import {
   TextInput,
   View,
 } from "react-native";
-import { register, type ApiError } from "@/lib/api";
+import type { ApiError } from "@/lib/api";
+import { useAuth } from "@/lib/auth";
 
 type FormState = {
   name: string;
@@ -30,6 +31,7 @@ const initialForm: FormState = {
 };
 
 export default function RegisterScreen() {
+  const { register } = useAuth();
   const [form, setForm] = useState<FormState>(initialForm);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [serverMessage, setServerMessage] = useState<string | null>(null);
@@ -74,16 +76,16 @@ export default function RegisterScreen() {
 
     setIsSubmitting(true);
     try {
-      const result = await register({
+      const user = await register({
         name: form.name.trim(),
         email: form.email.trim(),
         password: form.password,
         password_confirmation: form.password_confirmation,
       });
 
-      setServerMessage(result.message);
+      setServerMessage(`Account created for ${user.email}.`);
       setForm(initialForm);
-      router.replace("/");
+      router.replace("/dashboard");
     } catch (error) {
       const apiError = error as ApiError;
       const fieldErrors: FieldErrors = {};
@@ -320,4 +322,3 @@ const styles = StyleSheet.create({
     fontWeight: "600",
   },
 });
-
